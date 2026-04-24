@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Simulador — GTM Form Tracking | Nuvemshop</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #ffffff;
+    --bg2: #f5f5f3;
+    --bg3: #eeede9;
+    --border: rgba(0,0,0,0.12);
+    --border2: rgba(0,0,0,0.22);
+    --text: #1a1a1a;
+    --text2: #666;
+    --text3: #999;
+    --radius: 8px;
+    --radius-lg: 12px;
+    --mono: 'Courier New', monospace;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #1e1e1e;
+      --bg2: #2a2a2a;
+      --bg3: #333;
+      --border: rgba(255,255,255,0.1);
+      --border2: rgba(255,255,255,0.2);
+      --text: #f0f0f0;
+      --text2: #aaa;
+      --text3: #666;
+    }
+  }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    font-size: 14px;
+    background: var(--bg3);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 24px 16px;
+  }
+
+  .page-title {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text3);
+    text-transform: uppercase;
+    letter-spacing: .07em;
+    margin-bottom: 16px;
+    text-align: center;
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    max-width: 960px;
+    margin: 0 auto;
+  }
+
+  @media (max-width: 680px) {
+    .grid { grid-template-columns: 1fr; }
+  }
+
+  .card {
+    background: var(--bg);
+    border-radius: var(--radius-lg);
+    border: 0.5px solid var(--border);
+    padding: 16px;
+  }
+
+  .col-title {
+    font-size: 10px;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: .08em;
+    color: var(--text3);
+    margin-bottom: 12px;
+    padding-bottom: 8px;
+    border-bottom: 0.5px solid var(--border);
+  }
+
+  .stat-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+
+  .stat {
+    background: var(--bg2);
+    border-radius: var(--radius);
+    padding: 8px 10px;
+  }
+
+  .stat-v {
+    font-size: 20px;
+    font-weight: 500;
+    color: var(--text);
+    line-height: 1;
+  }
+
+  .stat-l {
+    font-size: 10px;
+    color: var(--text3);
+    margin-top: 3px;
+  }
+
+  .prog-wrap {
+    height: 3px;
+    background: var(--bg2);
+    border-radius: 2px;
+    margin-bottom: 14px;
+    overflow: hidden;
+  }
+
+  .prog-fill {
+    height: 100%;
+    background: #378ADD;
+    border-radius: 2px;
+    transition: width .3s;
+    width: 0%;
+  }
+
+  .field-block { margin-bottom: 10px; }
+
+  .field-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 4px;
+  }
+
+  .field-lbl { font-size: 12px; color: var(--text2); }
+
+  .pill {
+    font-size: 10px;
+    padding: 1px 7px;
+    border-radius: 999px;
+    font-weight: 500;
+  }
+  .pill-idle    { background: var(--bg2); color: var(--text3); }
+  .pill-focus   { background: #E6F1FB; color: #185FA5; }
+  .pill-complete{ background: #EAF3DE; color: #3B6D11; }
+  .pill-skip    { background: #FAECE7; color: #993C1D; }
+  .pill-hesitation { background: #FAEEDA; color: #854F0B; }
+
+  input[type=text],
+  input[type=email],
+  select,
+  textarea {
+    width: 100%;
+    font-size: 12px;
+    padding: 7px 10px;
+    border: 0.5px solid var(--border2);
+    border-radius: var(--radius);
+    background: var(--bg);
+    color: var(--text);
+    font-family: inherit;
+    outline: none;
+    transition: border-color .15s;
+  }
+
+  input:focus, select:focus, textarea:focus {
+    border-color: #378ADD;
+  }
+
+  textarea { height: 52px; resize: none; }
+
+  .check-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 0;
+    font-size: 12px;
+    color: var(--text2);
+  }
+
+  input[type=checkbox] { width: 14px; height: 14px; cursor: pointer; }
+
+  .btn-submit {
+    width: 100%;
+    margin-top: 10px;
+    padding: 9px;
+    font-size: 12px;
+    font-weight: 500;
+    border-radius: var(--radius);
+    border: 0.5px solid var(--border2);
+    background: var(--bg);
+    color: var(--text);
+    cursor: pointer;
+    transition: background .15s;
+  }
+  .btn-submit:hover { background: var(--bg2); }
+
+  .btn-abandon {
+    width: 100%;
+    margin-top: 6px;
+    padding: 7px;
+    font-size: 11px;
+    border-radius: var(--radius);
+    border: 0.5px solid #F7C1C1;
+    background: transparent;
+    color: #A32D2D;
+    cursor: pointer;
+    transition: background .15s;
+  }
+  .btn-abandon:hover { background: #FCEBEB; }
+
+  .log-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+  }
+
+  .btn-clear {
+    font-size: 10px;
+    color: var(--text3);
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 0;
+  }
+  .btn-clear:hover { color: var(--text); }
+
+  .log-box {
+    height: 520px;
+    overflow-y: auto;
+    border: 0.5px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--bg2);
+    padding: 8px;
+  }
+
+  .log-empty {
+    font-size: 12px;
+    color: var(--text3);
+    text-align: center;
+    padding: 3rem 0;
+  }
+
+  .entry {
+    border-radius: 6px;
+    padding: 8px 10px;
+    margin-bottom: 6px;
+    border-left: 2px solid transparent;
+  }
+
+  .entry-focus      { border-color: #378ADD; background: rgba(55,138,221,.08); }
+  .entry-complete   { border-color: #639922; background: rgba(99,153,34,.08); }
+  .entry-skip       { border-color: #D85A30; background: rgba(216,90,48,.08); }
+  .entry-hesitation { border-color: #BA7517; background: rgba(186,117,23,.08); }
+  .entry-abandonment{ border-color: #A32D2D; background: rgba(163,45,45,.10); }
+  .entry-submit     { border-color: #3B6D11; background: rgba(59,109,17,.10); }
+
+  .entry-name {
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--text);
+    margin-bottom: 4px;
+    display: flex;
+    justify-content: space-between;
+  }
+
+  .entry-ts {
+    font-size: 10px;
+    color: var(--text3);
+    font-weight: 400;
+  }
+
+  .entry-params {
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--text2);
+    line-height: 1.7;
+    white-space: pre-wrap;
+    word-break: break-all;
+  }
+
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 10px;
+  }
+
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 10px;
+    color: var(--text2);
+  }
+
+  .legend-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 2px;
+    flex-shrink: 0;
+  }
+</style>
+</head>
+<body>
+
+<p class="page-title">Simulador GTM — Form Tracking | Diagnóstico de Operação</p>
+
+<div class="grid">
+  <div class="card">
+    <div class="col-title">Formulário simulado</div>
+
+    <div class="stat-row">
+      <div class="stat">
+        <div class="stat-v" id="sv-completed">0/8</div>
+        <div class="stat-l">preenchidos</div>
+      </div>
+      <div class="stat">
+        <div class="stat-v" id="sv-events">0</div>
+        <div class="stat-l">eventos</div>
+      </div>
+      <div class="stat">
+        <div class="stat-v" id="sv-time">0s</div>
+        <div class="stat-l">no form</div>
+      </div>
+    </div>
+
+    <div class="prog-wrap">
+      <div class="prog-fill" id="prog"></div>
+    </div>
+
+    <div id="form-fields"></div>
+
+    <button class="btn-submit" id="btn-submit">Enviar diagnóstico</button>
+    <button class="btn-abandon" id="btn-abandon">Simular abandono (fecha aba)</button>
+
+    <div class="legend">
+      <div class="legend-item"><div class="legend-dot" style="background:#378ADD"></div>focus</div>
+      <div class="legend-item"><div class="legend-dot" style="background:#639922"></div>complete</div>
+      <div class="legend-item"><div class="legend-dot" style="background:#D85A30"></div>skip</div>
+      <div class="legend-item"><div class="legend-dot" style="background:#BA7517"></div>hesitation (5s)</div>
+      <div class="legend-item"><div class="legend-dot" style="background:#A32D2D"></div>abandonment</div>
+      <div class="legend-item"><div class="legend-dot" style="background:#3B6D11"></div>submit</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="log-header">
+      <div class="col-title" style="margin:0;border:none;padding:0">dataLayer events</div>
+      <button class="btn-clear" id="btn-clear">limpar</button>
+    </div>
+    <div class="log-box" id="log-box">
+      <div class="log-empty" id="log-empty">Interaja com o formulário ao lado para ver os eventos disparando em tempo real</div>
+    </div>
+  </div>
+</div>
+
+<script>
+const FIELDS = [
+  { name:'nome',        label:'Nome',                    type:'text',     placeholder:'Seu nome' },
+  { name:'email',       label:'Email',                   type:'email',    placeholder:'email@empresa.com' },
+  { name:'whatsapp',    label:'WhatsApp',                type:'text',     placeholder:'(11) 99999-9999' },
+  { name:'faturamento', label:'Faturamento mensal',      type:'select',   opts:['Selecione','Até R$50k','R$50k–R$150k','R$150k–R$500k','R$500k–R$2M','Acima de R$2M'] },
+  { name:'plataforma',  label:'Plataforma atual',        type:'select',   opts:['Selecione','Nuvemshop','VTEX','Shopify','WooCommerce','Loja Integrada','Tray','Magento','Outro','Não tenho','Interna'] },
+  { name:'segmento',    label:'Segmento',                type:'select',   opts:['Selecione','Moda','Eletrônicos','Casa e Decoração','Esportes','Beleza','Alimentos','Pet','B2B','Saúde','Outros'] },
+  { name:'desafio',     label:'Principal desafio operacional', type:'textarea', placeholder:'Descreva o principal desafio da sua operação...' },
+  { name:'aceite',      label:'Aceite de contato comercial',   type:'checkbox' }
+];
+
+const HESITATION_MS = 5000;
+
+const st = {
+  startTime: Date.now(),
+  submitted: false,
+  lastFocus: null,
+  lastFocusAt: null,
+  hesTimer: null,
+  status: {},
+  time: {},
+  eventCount: 0
+};
+
+FIELDS.forEach(f => { st.status[f.name] = 'idle'; st.time[f.name] = 0; });
+
+const logBox   = document.getElementById('log-box');
+const logEmpty = document.getElementById('log-empty');
+
+function elapsed()   { return Math.round((Date.now() - st.startTime) / 1000); }
+function completed() { return FIELDS.filter(f => st.status[f.name] === 'complete').length; }
+function pct()       { return Math.round(completed() / FIELDS.length * 100); }
+
+function updateStats() {
+  document.getElementById('sv-completed').textContent = completed() + '/8';
+  document.getElementById('sv-events').textContent    = st.eventCount;
+  document.getElementById('sv-time').textContent      = elapsed() + 's';
+  document.getElementById('prog').style.width         = pct() + '%';
+}
+setInterval(updateStats, 500);
+
+function getVal(el) {
+  if (!el) return '';
+  if (el.type === 'checkbox') return el.checked ? 'checked' : '';
+  if (el.tagName === 'SELECT') return el.selectedIndex > 0 ? el.value : '';
+  return (el.value || '').trim();
+}
+
+function classForEvent(n) {
+  if (n.includes('focus'))      return 'focus';
+  if (n.includes('complete'))   return 'complete';
+  if (n.includes('skip'))       return 'skip';
+  if (n.includes('hesitation')) return 'hesitation';
+  if (n.includes('abandon'))    return 'abandonment';
+  if (n.includes('submit'))     return 'submit';
+  return 'progress';
+}
+
+function pushEvent(name, params) {
+  st.eventCount++;
+  const payload = {
+    event: name,
+    form_name: 'diagnostico_operacao',
+    session_elapsed_s: elapsed(),
+    ...params
+  };
+  (window.dataLayer = window.dataLayer || []).push(payload);
+
+  logEmpty.style.display = 'none';
+
+  const now = new Date().toLocaleTimeString('pt-BR', { hour:'2-digit', minute:'2-digit', second:'2-digit' });
+  const cls = classForEvent(name);
+
+  const lines = Object.entries(payload)
+    .filter(([k]) => k !== 'event')
+    .map(([k, v]) => {
+      const vs = typeof v === 'string' && v.length > 55 ? v.slice(0, 55) + '…' : String(v);
+      return k + ': ' + vs;
+    }).join('\n');
+
+  const el = document.createElement('div');
+  el.className = 'entry entry-' + cls;
+  el.innerHTML = `<div class="entry-name">${name}<span class="entry-ts">${now}</span></div><div class="entry-params">${lines}</div>`;
+  logBox.appendChild(el);
+  logBox.scrollTop = logBox.scrollHeight;
+  updateStats();
+}
+
+function setPill(name, status) {
+  const p = document.getElementById('pill-' + name);
+  if (p) { p.className = 'pill pill-' + status; p.textContent = status; }
+}
+
+function onFocus(f, el) {
+  st.lastFocus   = f.name;
+  st.lastFocusAt = Date.now();
+  if (st.status[f.name] !== 'complete') { st.status[f.name] = 'focus'; setPill(f.name, 'focus'); }
+
+  pushEvent('form_field_focus', {
+    field_name:       f.name,
+    field_label:      f.label,
+    field_index:      FIELDS.indexOf(f),
+    fields_completed: completed(),
+    progress_pct:     pct()
+  });
+
+  clearTimeout(st.hesTimer);
+  st.hesTimer = setTimeout(() => {
+    setPill(f.name, 'hesitation');
+    pushEvent('form_field_hesitation', {
+      field_name:    f.name,
+      field_label:   f.label,
+      hesitation_ms: HESITATION_MS
+    });
+  }, HESITATION_MS);
+}
+
+function onBlur(f, el) {
+  const spent = st.lastFocusAt ? Date.now() - st.lastFocusAt : 0;
+  clearTimeout(st.hesTimer);
+  st.time[f.name] += spent;
+
+  const filled = getVal(el).length > 0;
+  const status = filled ? 'complete' : 'skip';
+  st.status[f.name] = status;
+  setPill(f.name, status);
+
+  const params = {
+    field_name:        f.name,
+    field_label:       f.label,
+    field_index:       FIELDS.indexOf(f),
+    time_on_field_ms:  Math.round(spent),
+    fields_completed:  completed(),
+    progress_pct:      pct()
+  };
+  if (el.tagName === 'SELECT') params.field_value_index = el.selectedIndex;
+
+  pushEvent(filled ? 'form_field_complete' : 'form_field_skip', params);
+  st.lastFocus = null; st.lastFocusAt = null;
+}
+
+function buildForm() {
+  const container = document.getElementById('form-fields');
+
+  FIELDS.forEach((f, i) => {
+    const block = document.createElement('div');
+    block.className = 'field-block';
+
+    const top = document.createElement('div');
+    top.className = 'field-top';
+    top.innerHTML = `<span class="field-lbl">${f.label}</span><span class="pill pill-idle" id="pill-${f.name}">idle</span>`;
+    block.appendChild(top);
+
+    let el;
+
+    if (f.type === 'select') {
+      el = document.createElement('select');
+      f.opts.forEach(o => {
+        const opt = document.createElement('option');
+        opt.textContent = o;
+        el.appendChild(opt);
+      });
+
+    } else if (f.type === 'textarea') {
+      el = document.createElement('textarea');
+      el.placeholder = f.placeholder;
+
+    } else if (f.type === 'checkbox') {
+      const row = document.createElement('div');
+      row.className = 'check-row';
+      el = document.createElement('input');
+      el.type = 'checkbox';
+      row.appendChild(el);
+      row.appendChild(document.createTextNode('Concordo em receber contato comercial'));
+      block.appendChild(row);
+      container.appendChild(block);
+      el.addEventListener('focus',  () => onFocus(f, el));
+      el.addEventListener('blur',   () => onBlur(f, el));
+      el.addEventListener('change', () => onBlur(f, el));
+      return;
+
+    } else {
+      el = document.createElement('input');
+      el.type = f.type;
+      el.placeholder = f.placeholder;
+    }
+
+    block.appendChild(el);
+    container.appendChild(block);
+    el.addEventListener('focus', () => onFocus(f, el));
+    el.addEventListener('blur',  () => onBlur(f, el));
+  });
+}
+
+document.getElementById('btn-submit').addEventListener('click', () => {
+  if (st.submitted) return;
+  st.submitted = true;
+  pushEvent('form_submit', {
+    fields_completed:  completed(),
+    progress_pct:      pct(),
+    session_elapsed_s: elapsed(),
+    time_per_field:    JSON.stringify(st.time)
+  });
+  const btn = document.getElementById('btn-submit');
+  btn.textContent    = 'Enviado!';
+  btn.style.color    = '#3B6D11';
+  btn.style.borderColor = '#97C459';
+});
+
+document.getElementById('btn-abandon').addEventListener('click', () => {
+  if (st.submitted) return;
+  const maxField  = FIELDS.reduce((acc, f) => (st.time[f.name] || 0) > (st.time[acc] || 0) ? f.name : acc, FIELDS[0].name);
+  const snapshot  = JSON.stringify(FIELDS.map(f => ({ name: f.name, status: st.status[f.name], time_ms: Math.round(st.time[f.name] || 0) })));
+  pushEvent('form_abandonment', {
+    last_field_focused: st.lastFocus || 'none',
+    fields_completed:   completed(),
+    fields_touched:     FIELDS.filter(f => st.status[f.name] !== 'idle').length,
+    progress_pct:       pct(),
+    max_friction_field: maxField,
+    session_elapsed_s:  elapsed(),
+    field_snapshot:     snapshot
+  });
+});
+
+document.getElementById('btn-clear').addEventListener('click', () => {
+  logBox.innerHTML = '<div class="log-empty">Interaja com o formulário ao lado para ver os eventos disparando em tempo real</div>';
+  st.eventCount = 0;
+  updateStats();
+});
+
+window.addEventListener('beforeunload', () => {
+  if (st.submitted) return;
+  const maxField = FIELDS.reduce((acc, f) => (st.time[f.name] || 0) > (st.time[acc] || 0) ? f.name : acc, FIELDS[0].name);
+  pushEvent('form_abandonment', {
+    last_field_focused: st.lastFocus || 'none',
+    fields_completed:   completed(),
+    fields_touched:     FIELDS.filter(f => st.status[f.name] !== 'idle').length,
+    progress_pct:       pct(),
+    max_friction_field: maxField,
+    session_elapsed_s:  elapsed(),
+    trigger:            'beforeunload'
+  });
+});
+
+buildForm();
+</script>
+</body>
+</html>
